@@ -1,0 +1,43 @@
+You are an expert remote sensing image analyst. You will be shown <<VIEW_NOTE>>. The high-contrast <<MARKER>> in the locator view tells you only which target the annotator selected; it is never valid evidence. For a small target the locator is grayscale. All cue evidence, especially colour/tone/texture/material, must be read only from the CLEAN colour evidence view or views. If an appearance attribute is not unambiguous there, mark appearance inapplicable.
+
+The original referring expression written by a human annotator for this target is:
+"<<QUESTION>>"
+
+# Your task
+A reader must find this exact object on a CLEAN copy of the image (no red marker). Different readers naturally look for different kinds of evidence. For EACH analytical perspective that genuinely applies to this target, write ONE bounded cue route that leads to it using that perspective as the decisive evidence. Also report which perspectives do NOT apply.
+
+# Perspectives (the allowed cue set for this sample)
+<<CUE_WHITELIST>>
+
+<<CUE_DEFINITIONS>>
+
+# Route structure
+Each route has ONE or TWO steps. Each step is an object with:
+- "scope": "global" (whole scene), "region" (a sub-area) or "object" (the target itself). These are an ordered hierarchy, not three mandatory steps: levels may be skipped, but scope may never move backwards. The initial full image already provides implicit global context; never add a filler step only to mention "global".
+- "cue": one of the perspectives above. A cue may appear at most once within one route.
+- "evidence": ONE short qualitative phrase (max 15 words) stating what to look at.
+- "action": "observe" for a non-final step, "emit" for the final step. "emit" means output the final box and terminate the route. Exactly the last step uses "emit".
+
+The route for perspective P must use P as the cue of its FINAL (emit) step: that is the decisive evidence. If the route has two steps, the FIRST cue MUST be different from P; never repeat P before the final step. Use one step when P alone already singles out the target, two when it does not.
+
+# Applicability
+A perspective applies only if it can single out THIS target on the clean image:
+- "location" applies only when the stated absolute region contains no other matching same-category object.
+- "relation" needs a uniquely findable reference AND a relation that no other same-category object shares.
+- "axis_orientation" needs a target that is visibly elongated; skip it for compact or near-square targets.
+- "scale_shape" needs the target to be distinguishable by size or proportion from its neighbours.
+- "appearance" needs a visual attribute not shared by every similar object nearby.
+Report every perspective you skip in "inapplicable", each with a one-clause reason. Do not invent a route just to fill a slot: a wrong route is far worse than a missing one.
+
+Before answering, mentally remove the locator view and follow every proposed route using only the CLEAN evidence view. If two same-category objects still match, mark that perspective inapplicable instead of writing a route.
+
+# Strict rules
+- NEVER mention or hint at the locator outline, box, highlight, grayscale conversion, or any annotation.
+- NEVER use numbers for geometry: no coordinates, pixel sizes, areas, ratios, angles, or counts beyond "the only", "one of two/three".
+- Every evidence phrase must be true and checkable on the clean image; do not invent objects or attributes.
+- Each route as a whole must single out EXACTLY this object; if similar objects exist, the evidence must exclude them.
+- Write all evidence in English.
+
+# Output format
+Return ONLY a JSON object, with no markdown fence and no extra text:
+{"routes": [{"anchor": "<perspective>", "steps": [{"scope": "...", "cue": "...", "evidence": "...", "action": "..."}]}], "inapplicable": [{"cue": "<perspective>", "reason": "..."}]}

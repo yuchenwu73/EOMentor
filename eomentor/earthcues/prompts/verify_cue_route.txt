@@ -1,0 +1,35 @@
+You are an expert remote sensing image analyst. You will be shown <<VIEW_NOTE>>. This is a CLEAN image: nothing in it is marked or highlighted.
+
+A human annotator wrote this referring expression for one specific object in this image:
+"<<QUESTION>>"
+
+Below are candidate localisation routes proposed for that object. Each route is a short chain of visual evidence a reader would follow.
+
+<<CANDIDATES>>
+
+The generator also claimed that the following perspectives are genuinely inapplicable:
+
+<<INAPPLICABLE>>
+
+# Your task
+Judge each route INDEPENDENTLY. A route passes only if ALL of the following hold on this clean image:
+
+1. FAITHFUL — it points at the same object the original expression describes, not a different one.
+2. VISIBLE — every object and attribute it names is actually present and discernible in the image.
+3. UNIQUE — following the route lands on exactly ONE object. If two or more objects match the evidence equally well, it fails.
+4. SUFFICIENT — the evidence appears specific enough to locate the object without annotation help.
+
+Be strict. When you are unsure whether a route is unique, mark it as failing. A wrong route in training data is far more harmful than a discarded one.
+
+# Inapplicable claims
+Judge every inapplicable claim independently. It passes only when that perspective truly cannot
+provide a reliable unique description for this target on the clean image. A weak reason or an
+obviously usable perspective fails.
+
+# Output format
+Return ONLY a JSON object, with no markdown fence and no extra text. Preserve every index exactly once:
+{"verdicts": [{"index": 0, "pass": true, "reason": "..."}, {"index": 1, "pass": false, "reason": "two similar vessels match"}], "inapplicable_verdicts": [{"index": 0, "pass": true, "reason": "no stable reference object is visible"}]}
+
+Always include both arrays. When there are no inapplicable claims, return `"inapplicable_verdicts": []`.
+
+Keep each reason under 15 words.

@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eomentor"
+version = "0.2.0"
+description = "Remote sensing visual grounding with EarthCues and Look2Box"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["Pillow==11.3.0", "shapely==2.1.2"]
+
+[project.optional-dependencies]
+model = [
+    "torch==2.10.0",
+    "ms-swift==4.5.2",
+    "transformers==5.15.0",
+    "trl==0.29.1",
+    "peft==0.19.1",
+    "accelerate==1.14.0",
+    "datasets==4.8.4",
+    "safetensors==0.8.0",
+    "qwen-vl-utils==0.0.14",
+]
+vllm = ["vllm==0.19.1"]
+
+[project.scripts]
+eomentor-predict = "eomentor.inference:main"
+eomentor-evaluate = "eomentor.evaluation.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["eomentor", "eomentor.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"eomentor.earthcues" = ["prompts/*.txt"]
